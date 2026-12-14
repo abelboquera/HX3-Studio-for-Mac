@@ -195,41 +195,91 @@ struct HardwareAdvancedView: View {
                     }
                 }
 
-                // Row 1.5: Front-Panel Analog Pots (#5009..#5011)
-                ConsoleCard(title: "Front-Panel Analog Potentiometers", subtitle: "Quick Reassign (Volume, Drive, Reverb, Tone)", badge: "#5009..#5011") {
-                    HStack(spacing: 12) {
-                        ForEach([(5009, "Pot 1 (#5009)"), (5010, "Pot 2 (#5010)"), (5011, "Pot 3 (#5011)")], id: \.0) { paramID, label in
-                            let code = store.intVal(paramID)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(label)
-                                    .font(.system(size: 10.5, weight: .bold, design: .monospaced))
-                                    .foregroundColor(ConsoleTheme.amber)
-                                Menu {
-                                    ForEach(HX3Catalog.commonAnalogPotChoices, id: \.0) { optCode, optLabel in
-                                        Button(optLabel) {
-                                            store.setParam(paramID, value: UInt8(clamping: optCode), immediate: true)
+                // Row 1.5: Front-Panel Analog Pots (#5009..#5011 UPR & #5021..#5023 LWR) + optional MPX Bus (#5024..#5031)
+                ConsoleCard(title: "Front-Panel Analog Potentiometers", subtitle: "Quick Reassign (Volume, Drive, Reverb, Tone, Pedal Drawbars)", badge: "#5009..#5011 · #5021..#5023") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 10) {
+                            ForEach([
+                                (5009, "Pot 1 (#5009 · UPR 10)"),
+                                (5010, "Pot 2 (#5010 · UPR 11)"),
+                                (5011, "Pot 3 (#5011 · UPR 12)"),
+                                (5021, "Pot 4 (#5021 · LWR 10)"),
+                                (5022, "Pot 5 (#5022 · LWR 11)"),
+                                (5023, "Pot 6 (#5023 · LWR 12)")
+                            ], id: \.0) { paramID, label in
+                                let code = store.intVal(paramID)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(label)
+                                        .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                                        .foregroundColor(ConsoleTheme.amber)
+                                    Menu {
+                                        ForEach(HX3Catalog.commonAnalogPotChoices, id: \.0) { optCode, optLabel in
+                                            Button(optLabel) {
+                                                store.setParam(paramID, value: UInt8(clamping: optCode), immediate: true)
+                                            }
                                         }
+                                    } label: {
+                                        HStack {
+                                            Text(HX3Catalog.analogPotLabel(for: code))
+                                                .font(.system(size: 11))
+                                                .foregroundColor((code == 254 || code == 255) ? ConsoleTheme.muted : ConsoleTheme.ivory)
+                                                .lineLimit(1)
+                                            Spacer()
+                                            Image(systemName: "chevron.up.chevron.down")
+                                                .font(.system(size: 9))
+                                                .foregroundColor(ConsoleTheme.muted)
+                                        }
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 6)
+                                        .background(ConsoleTheme.elevated)
+                                        .clipShape(RoundedRectangle(cornerRadius: 6))
                                     }
-                                } label: {
-                                    HStack {
-                                        Text(HX3Catalog.analogPotLabel(for: code))
-                                            .font(.system(size: 11))
-                                            .foregroundColor(code == 254 ? ConsoleTheme.muted : ConsoleTheme.ivory)
-                                            .lineLimit(1)
-                                        Spacer()
-                                        Image(systemName: "chevron.up.chevron.down")
-                                            .font(.system(size: 9))
-                                            .foregroundColor(ConsoleTheme.muted)
-                                    }
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(ConsoleTheme.elevated)
-                                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                                    .menuStyle(.borderlessButton)
                                 }
-                                .menuStyle(.borderlessButton)
+                                .frame(maxWidth: .infinity)
                             }
-                            .frame(maxWidth: .infinity)
                         }
+
+                        DisclosureGroup("MPX Bus Analog Control Inputs (#5024..#5031)") {
+                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 8) {
+                                ForEach(0..<8, id: \.self) { idx in
+                                    let paramID = 5024 + idx
+                                    let code = store.intVal(paramID)
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("MPX \(idx) (#\(paramID))")
+                                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                            .foregroundColor(ConsoleTheme.muted)
+                                        Menu {
+                                            ForEach(HX3Catalog.commonAnalogPotChoices, id: \.0) { optCode, optLabel in
+                                                Button(optLabel) {
+                                                    store.setParam(paramID, value: UInt8(clamping: optCode), immediate: true)
+                                                }
+                                            }
+                                        } label: {
+                                            HStack {
+                                                Text(HX3Catalog.analogPotLabel(for: code))
+                                                    .font(.system(size: 10.5))
+                                                    .foregroundColor((code == 254 || code == 255) ? ConsoleTheme.muted : ConsoleTheme.ivory)
+                                                    .lineLimit(1)
+                                                Spacer()
+                                                Image(systemName: "chevron.up.chevron.down")
+                                                    .font(.system(size: 8.5))
+                                                    .foregroundColor(ConsoleTheme.muted)
+                                            }
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 5)
+                                            .background(ConsoleTheme.elevated)
+                                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                                        }
+                                        .menuStyle(.borderlessButton)
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                }
+                            }
+                            .padding(.top, 8)
+                        }
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(ConsoleTheme.ivory)
                     }
                 }
 

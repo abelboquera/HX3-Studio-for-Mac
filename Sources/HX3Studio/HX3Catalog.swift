@@ -607,8 +607,10 @@ enum HX3Catalog {
         1480: 100, 1481: 75, 1482: 55, 1483: 36, 1484: 64, 1486: 63,
         // Hardware & System Inits
         1491: 100, 1497: 0, 1498: 127, 1501: 255, 1502: 255, 1503: 2, 1504: 0, 1505: 255, 1506: 0, 1507: 100, 1508: 4, 1509: 3,
-        // Front-panel Analog Pots (#5009..#5011)
+        // Front-panel Analog Pots (#5009..#5011 UPR, #5021..#5023 LWR) + MPX Bus (#5024..#5031)
         5009: 80, 5010: 81, 5011: 254,
+        5021: 72, 5022: 74, 5023: 254,
+        5024: 255, 5025: 255, 5026: 255, 5027: 255, 5028: 255, 5029: 255, 5030: 255, 5031: 255,
         // Onboard Panel16 defaults (0..15)
         5132: 0, 5133: 1, 5134: 2, 5135: 3, 5136: 4, 5137: 5, 5138: 6, 5139: 7,
         5140: 8, 5141: 9, 5142: 10, 5143: 11, 5144: 12, 5145: 13, 5146: 14, 5147: 15,
@@ -631,7 +633,8 @@ enum HX3Catalog {
         (1480, 32), // Percussion Setup + System Inits (1480..1511)
         (2000, 24), // Reverb DSP Setup (2000..2023)
         (2104, 26), // Rotary Speaker Inits (2104..2129)
-        (5008, 4),  // Front-panel Analog Pots (#5009..#5011)
+        (5008, 4),  // Front-panel Analog Pots UPR (#5009..#5011)
+        (5020, 12), // Front-panel Analog Pots LWR (#5021..#5023) + MPX Bus (#5024..#5031)
         (5132, 16), // Panel16 Onboard Assigns (5132..5147)
         (5232, 16)  // Panel16 Onboard Toggle/Momentary Modes (5232..5247)
     ]
@@ -669,8 +672,14 @@ enum HX3Catalog {
         (83, "83: Lower Manual Level"),
         (84, "84: Pedal Level"),
         (85, "85: Perc / Dry Level"),
+        (88, "88: AO-28 Trim Cap (Output)"),
+        (90, "90: AO-28 Tube Age (Triode k2)"),
+        (72, "72: Pedal 16' AutoMix"),
+        (73, "73: Pedal 16'H AutoMix"),
+        (74, "74: Pedal 8' AutoMix"),
         (67, "67: Pedal Release"),
-        (254, "254: Disabled (Not Assigned)")
+        (254, "254: Disabled (Not Assigned)"),
+        (255, "255: Unused / End Marker")
     ]
 
     static func analogPotLabel(for code: Int) -> String {

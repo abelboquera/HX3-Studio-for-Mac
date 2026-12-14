@@ -3,7 +3,7 @@ set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_NAME="HX3 Studio"
-VERSION="1.0.0"
+VERSION="1.0.1"
 APP_ID="${APPLE_SIGN_IDENTITY:-Developer ID Application}"
 NOTARY_PROFILE="${HX3_NOTARY_PROFILE:-notary}"
 
@@ -61,7 +61,7 @@ cat > "$CONTENTS_DIR/Info.plist" << EOF
     <key>CFBundleShortVersionString</key>
     <string>${VERSION}</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>2</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.music</string>
     <key>LSMinimumSystemVersion</key>
